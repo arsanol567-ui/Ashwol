@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsanol - Creator × Brands</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; background: #f4f7f9; }
+    .form-container { max-width: 650px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .step { display: none; }
+    .step.active { display: block; }
+    h1 { text-align: center; color: #333; }
+    .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+    label { display: block; margin: 15px 0 5px; font-weight: bold; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+    button { padding: 12px 25px; margin: 10px 5px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+    .next-btn { background: #ff0000; color: white; }
+    .back-btn { background: #666; color: white; }
+    .progress { text-align: center; margin-bottom: 20px; font-weight: bold; }
+
+    .plan { border: 2px solid #ddd; border-radius: 12px; padding: 20px; margin: 15px 0; cursor: pointer; }
+    .plan.selected { border-color: #ff0000; background: #fff5f5; }
+    .price { font-size: 2rem; font-weight: bold; color: #ff0000; }
+    .benefit { margin: 6px 0; font-size: 0.95rem; }
+    .green { color: #00aa00; }
+    .red { color: #cc0000; }
+
+    .navbar { background: #000; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 1.6rem; font-weight: bold; }
+    .hamburger { font-size: 28px; cursor: pointer; }
+
+    .dashboard { min-height: 100vh; background: #f4f7f9; padding: 20px; }
+    .profile-card, .match-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+
+    .side-menu {
+      position: fixed; top: 0; right: -320px; width: 320px; height: 100vh; background: white;
+      box-shadow: -3px 0 15px rgba(0,0,0,0.2); transition: right 0.4s ease; padding: 25px; z-index: 200;
+    }
+    .side-menu.active { right: 0; }
+
+    #paymentModal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 300;
+    }
+    .modal-content { background: white; padding: 30px; border-radius: 12px; max-width: 450px; text-align: center; }
+    .pay-option { 
+      width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #ddd; 
+      border-radius: 8px; cursor: pointer; font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Onboarding Form (Same as before) -->
+  <div id="onboarding" class="form-container">
+    <div class="progress">Step <span id="current-step">1</span> of 5</div>
+
+    <div id="step1" class="step active">
+      <h1>YouTube Creator Details</h1>
+      <label>Channel Name: <span style="color:red">*</span></label>
+      <input type="text" id="channel" placeholder="e.g. Tech with Alex" required>
+      <label>YouTube Handle / URL: <span style="color:red">*</span></label>
+      <input type="text" id="handle" placeholder="@yourchannel" required>
+      <label>Approximate Subscribers: <span style="color:red">*</span></label>
+      <input type="number" id="subs" placeholder="15000" required>
+      <button class="next-btn" onclick="nextStep(2)">Continue →</button>
+    </div>
+
+    <div id="step2" class="step">
+      <h1>Personal Details</h1>
+      <label>Full Name: <span style="color:red">*</span></label>
+      <input type="text" id="name" required>
+      <label>Email Address: <span style="color:red">*</span></label>
+      <input type="email" id="email" required>
+      <label>Short Bio:</label>
+      <textarea id="bio" rows="4"></textarea>
+      <button class="back-btn" onclick="prevStep(1)">← Back</button>
+      <button class="next-btn" onclick="nextStep(3)">Continue →</button>
+    </div>
+
+    <div id="step3" class="step">
+      <h1>Choose Your Plan</h1>
+      <p class="subtitle">Select how fast you want to connect with brands</p>
+
+      <div onclick="selectPlan(this)" data-plan="Basic" data-price="0" class="plan">
+        <h3>Basic</h3>
+        <div class="price">$0</div>
+        <div class="benefit green">✓ Brand deals</div>
+        <div class="benefit green">✓ Good for start</div>
+        <div class="benefit red">✕ Takes a minimum of 24 hours</div>
+      </div>
+
+      <div onclick="selectPlan(this)" data-plan="Pro" data-price="10" class="plan">
+        <h3>Pro</h3>
+        <div class="price">$10</div>
+        <div class="benefit green">✓ Better brand deals</div>
+        <div class="benefit green">✓ Takes 12 hours</div>
+        <div class="benefit green">✓ Good for upscaling yourselves</div>
+      </div>
+
+      <div onclick="selectPlan(this)" data-plan="Premium" data-price="20" class="plan">
+        <h3>Premium</h3>
+        <div class="price">$20</div>
+        <div class="benefit green">✓ Good for approaching bigger deals</div>
+        <div class="benefit green">✓ Takes a minimum of 6 hours</div>
+        <div class="benefit green">✓ Good for approaching brands frequently</div>
+      </div>
+
+      <button class="back-btn" onclick="prevStep(2)">← Back</button>
+      <button class="next-btn" onclick="handlePlanContinue()" style="width:100%">Continue →</button>
+    </div>
+
+    <div id="step4" class="step">
+      <h1>Additional Information</h1>
+      <label>Main Niche: <span style="color:red">*</span></label>
+      <input type="text" id="niche" required>
+      <label>Portfolio Links:</label>
+      <textarea id="links" rows="3"></textarea>
+      <button class="back-btn" onclick="prevStep(3)">← Back</button>
+      <button class="next-btn" onclick="nextStep(5)">Review & Submit</button>
+    </div>
+
+    <div id="step5" class="step">
+      <h1>Review Your Application</h1>
+      <button class="back-btn" onclick="prevStep(4)">← Back</button>
+      <button class="next-btn" onclick="submitApplication()">Submit Application</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="dashboard" style="display: none;">
+    <div class="navbar">
+      <div></div>
+      <div class="logo">Arsanol</div>
+      <div class="hamburger" onclick="toggleMenu()">☰</div>
+    </div>
+
+    <div style="max-width: 900px; margin: 30px auto; padding: 20px;">
+      <h1>Welcome back, <span id="dash-name"></span>!</h1>
+      <h2 style="margin: 25px 0 15px;">🔥 Brand Matches</h2>
+      <div id="brand-matches"></div>
+      <h2 style="margin: 30px 0 15px;">Your Profile</h2>
+      <div class="profile-card" id="dash-profile"></div>
+    </div>
+  </div>
+
+  <!-- Side Menu -->
+  <div id="sideMenu" class="side-menu">
+    <h2>Menu</h2>
+    <p onclick="showPersonalDetails()" style="cursor:pointer; padding:15px 0; border-bottom:1px solid #eee;">👤 Personal Details</p>
+    <p onclick="alert('My Applications - Coming Soon')" style="cursor:pointer; padding:15px 0; border-bottom:1px solid #eee;">📋 My Applications</p>
+    <p onclick="toggleMenu()" style="cursor:pointer; padding:15px 0; color:red;">Close Menu</p>
+  </div>
+
+  <!-- Payment Modal with Multiple Options -->
+  <div id="paymentModal">
+    <div class="modal-content">
+      <h2>Upgrade to <span id="modal-plan"></span> Plan</h2>
+      <p>Amount: $<span id="modal-price"></span> / month</p>
+
+      <button class="pay-option next-btn" onclick="payWithRazorpay()">💳 Pay with Razorpay (UPI, Cards, Wallets)</button>
+      <button class="pay-option" onclick="payWithPayPal()" style="background:#0070ba; color:white;">🌐 Pay with PayPal</button>
+      
+      <hr>
+      <h3>Manual Payment (UPI / Bank)</h3>
+      <p><strong>UPI ID:</strong> arsanol@upi</p>
+      <p><strong>Bank:</strong> Account No: 1234567890 | IFSC: BANK0001234</p>
+      <input type="text" id="txn-id" placeholder="Enter Transaction ID / UTR after payment" style="width:100%; padding:10px; margin:10px 0;">
+      <button onclick="confirmManualPayment()" class="next-btn" style="width:100%">Confirm Manual Payment</button>
+
+      <button onclick="closeModal()" style="background:#ddd; width:100%; margin-top:15px;">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedPlan = "Basic";
+    let selectedPrice = 0;
+
+    function selectPlan(el) {
+      document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPlan = el.dataset.plan;
+      selectedPrice = parseFloat(el.dataset.price);
+    }
+
+    function handlePlanContinue() {
+      if (selectedPrice > 0) {
+        document.getElementById('modal-price').textContent = selectedPrice;
+        document.getElementById('modal-plan').textContent = selectedPlan;
+        document.getElementById('paymentModal').style.display = 'flex';
+      } else {
+        nextStep(4);
+      }
+    }
+
+    // Razorpay
+    function payWithRazorpay() {
+      const options = {
+        key: "YOUR_RAZORPAY_KEY_ID_HERE",   // ← Replace with your Key ID
+        amount: selectedPrice * 100 * 83,   // Convert $ to INR (approx)
+        currency: "INR",
+        name: "Arsanol",
+        description: selectedPlan + " Plan",
+        handler: function (response) {
+          alert("✅ Payment Successful! Razorpay ID: " + response.razorpay_payment_id);
+          closeModal();
+          nextStep(4);
+        },
+        prefill: {
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value
+        },
+        theme: { color: "#ff0000" }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+    // PayPal
+    function payWithPayPal() {
+      const paypalUrl = `https://www.paypal.com/paypalme/yourpaypalusername/${selectedPrice}`;
+      window.open(paypalUrl, '_blank');
+      alert("Opened PayPal. After payment, come back and confirm manually if needed.");
+    }
+
+    // Manual UPI / Bank
+    function confirmManualPayment() {
+      const txn = document.getElementById('txn-id').value.trim();
+      if (!txn) {
+        alert("Please enter Transaction ID / UTR");
+        return;
+      }
+      alert("✅ Manual Payment Confirmed! Thank you.");
+      closeModal();
+      nextStep(4);
+    }
+
+    function closeModal() {
+      document.getElementById('paymentModal').style.display = 'none';
+    }
+
+    // Navigation Functions (unchanged)
+    function nextStep(n) {
+      if (!validateCurrentStep()) return;
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step' + n).classList.add('active');
+      document.getElementById('current-step').textContent = n;
+    }
+
+    function prevStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step' + n).classList.add('active');
+      document.getElementById('current-step').textContent = n;
+    }
+
+    function validateCurrentStep() {
+      const active = document.querySelector('.step.active');
+      const required = active.querySelectorAll('input[required]');
+      for (let inp of required) {
+        if (!inp.value.trim()) {
+          alert("Please fill all required fields (*) before continuing.");
+          inp.focus();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function submitApplication() {
+      if (!validateCurrentStep()) return;
+      const name = document.getElementById('name').value || "Creator";
+
+      document.getElementById('onboarding').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+
+      document.getElementById('dash-name').textContent = name.split(" ")[0];
+
+      document.getElementById('dash-profile').innerHTML = `
+        <p><strong>Channel:</strong> ${document.getElementById('channel').value}</p>
+        <p><strong>Plan:</strong> ${selectedPlan}</p>
+        <p><strong>Niche:</strong> ${document.getElementById('niche').value}</p>
+        <p><strong>Status:</strong> <span style="color:green;">Active</span></p>
+      `;
+
+      document.getElementById('brand-matches').innerHTML = `
+        <div class="match-card"><h3>TechGear India</h3><p>Budget: $150-400</p><button class="next-btn" onclick="alert('Applied!')">Apply Now</button></div>
+      `;
+    }
+
+    function toggleMenu() {
+      document.getElementById('sideMenu').classList.toggle('active');
+    }
+
+    function showPersonalDetails() {
+      alert(`Personal Details\n\nName: ${document.getElementById('name').value}\nEmail: ${document.getElementById('email').value}\nChannel: ${document.getElementById('channel').value}`);
+      toggleMenu();
+    }
+  </script>
+</body>
+</html>
